@@ -21,12 +21,12 @@ public interface MovieElasticsearchRepository extends ElasticsearchRepository<Mo
         }
       },
       {
-        "match_phrase": {
+        "match": {
           "movie": { "query": "?0", "boost": 3 }
         }
       },
       {
-        "match_phrase": {
+        "match": {
           "overview": { "query": "?0", "boost": 2 }
         }
       }
