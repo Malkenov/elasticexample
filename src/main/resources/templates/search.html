@@ -7,16 +7,16 @@
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        .movie-item {
+        .movieEntity-item {
             display: flex;
             align-items: flex-start;
             margin-bottom: 20px;
         }
-        .movie-poster {
+        .movieEntity-poster {
             max-width: 150px;
             margin-right: 20px;
         }
-        .movie-details {
+        .movieEntity-details {
             flex-grow: 1;
         }
         .tags {
@@ -49,17 +49,17 @@
         <h3 th:text="'Найдено ' + ${moviesPage.totalElements}"></h3>
 
         <!-- Список фильмов -->
-        <div th:each="movie : ${moviesPage.content}" class="movie-item">
-            <img th:src="${movie.urlLogo}" alt="Movie Poster" class="movie-poster">
-            <div class="movie-details">
+        <div th:each="movieEntity : ${moviesPage.content}" class="movieEntity-item">
+            <img th:src="${movieEntity.urlLogo}" alt="Movie Poster" class="movieEntity-poster">
+            <div class="movieEntity-details">
                 <div>
-                    <h5 class="d-inline-block" th:text="${movie.movie}"></h5>
-                    <span class="float-end" th:text="${movie.ratingBall}"></span>
+                    <h5 class="d-inline-block" th:text="${movieEntity.movieEntity}"></h5>
+                    <span class="float-end" th:text="${movieEntity.ratingBall}"></span>
                 </div>
-                <p th:text="${movie.year}"></p>
-                <p th:text="${movie.overview}"></p>
+                <p th:text="${movieEntity.year}"></p>
+                <p th:text="${movieEntity.overview}"></p>
                 <div class="tags">
-                    <span th:each="actor : ${movie.actors}" class="tag" th:text="${actor}"></span>
+                    <span th:each="actor : ${movieEntity.actors}" class="tag" th:text="${actor}"></span>
                 </div>
             </div>
             <hr/>

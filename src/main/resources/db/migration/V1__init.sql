@@ -1,7 +1,7 @@
-CREATE TABLE movies (
+CREATE TABLE movieEntities (
     id SERIAL PRIMARY KEY,
     rating INTEGER,
-    movie VARCHAR(255),
+    movieEntity VARCHAR(255),
     year INTEGER,
     country VARCHAR(255),
     rating_ball FLOAT,

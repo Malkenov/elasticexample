@@ -6,7 +6,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import tech.suchkov.elasticexample.entity.Movie;
+import tech.suchkov.elasticexample.entity.MovieEntity;
 import tech.suchkov.elasticexample.entity.MovieDoc;
 import tech.suchkov.elasticexample.repository.MovieElasticsearchRepository;
 import tech.suchkov.elasticexample.repository.MovieRepository;
@@ -26,12 +26,12 @@ public class MovieService {
     @Autowired
     private MovieElasticsearchRepository movieElasticsearchRepository;
 
-    public Page<Movie> searchMovies(String query, int page, int size) {
+    public Page<MovieEntity> searchMovies(String query, int page, int size) {
         var pageable = PageRequest.of(page, size);
         return movieRepository.searchByQuery(query, pageable);
     }
 
-    public Page<Movie> searchMoviesViaElastic(String searchText, int page, int size) {
+    public Page<MovieEntity> searchMoviesViaElastic(String searchText, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<MovieDoc> searchResults = movieElasticsearchRepository.searchByQuery(searchText, pageable);
 
@@ -43,8 +43,8 @@ public class MovieService {
 
         Set<Long> ids = idsMap.keySet();
 
-        List<Movie> moviesFromDb = movieRepository.findAllById(ids);
-        moviesFromDb.sort(comparingInt(movie -> idsMap.get(movie.getId())));
+        List<MovieEntity> moviesFromDb = movieRepository.findAllById(ids);
+        moviesFromDb.sort(comparingInt(movieEntity -> idsMap.get(movieEntity.getId())));
 
         return new PageImpl<>(moviesFromDb, pageable, searchResults.getTotalElements());
     }

@@ -1,4 +1,4 @@
-INSERT INTO movies (rating, movie, year, country, rating_ball, overview, director, screenwriter, actors, url_logo)
+INSERT INTO movieEntities (rating, movieEntity, year, country, rating_ball, overview, director, screenwriter, actors, url_logo)
         VALUES (
             0,
             'Побег из Шоушенка ',
