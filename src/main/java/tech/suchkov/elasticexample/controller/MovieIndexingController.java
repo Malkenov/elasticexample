@@ -16,4 +16,6 @@ public class MovieIndexingController {
         movieIndexingService.reindexAllMovies();
         return "Переиндексация завершена!";
     }
+
+
 }

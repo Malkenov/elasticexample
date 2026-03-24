@@ -1,5 +1,7 @@
 package tech.suchkov.elasticexample.service;
 
+import co.elastic.clients.elasticsearch._types.SortOrder;
+import co.elastic.clients.json.JsonData;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -10,6 +12,7 @@ import org.springframework.data.elasticsearch.client.elc.NativeQuery;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.SearchHit;
 import org.springframework.data.elasticsearch.core.SearchHits;
+import org.springframework.data.elasticsearch.core.query.Query;
 import org.springframework.stereotype.Service;
 import tech.suchkov.elasticexample.entity.MovieEntity;
 import tech.suchkov.elasticexample.entity.MovieDoc;
@@ -26,8 +29,8 @@ import static java.util.Comparator.comparingInt;
 @RequiredArgsConstructor
 @Service
 public class MovieService {
-    @Autowired
-    private MovieRepository movieRepository;
+
+    private final MovieRepository movieRepository;
     private final ElasticsearchOperations elasticsearchOperations;
 
     @Autowired
@@ -36,6 +39,8 @@ public class MovieService {
 
 
     public Page<MovieDoc> fuzzySearch(String text,Pageable page){
+        // Ищет фильмы по названию с “опечатками”
+
         NativeQuery query = NativeQuery.builder()
                 .withQuery(q -> q
                         .match(m -> m
@@ -56,9 +61,37 @@ public class MovieService {
         return new PageImpl<>(content,page, hits.getTotalHits());
     }
 
+    /* ----------------------------------------------------------------- */
+
+
+    public List<MovieDoc> getRecentMovies() {
+        // Достает из Elasticsearch недавно вышедшие фильмы
+
+        Query query = NativeQuery.builder()
+                .withFilter(f -> f.range(r -> r
+                        .field("releaseDate")
+                        .gte(JsonData.of("now-30d/d"))
+                ))
+                .withSort(s -> s.field(f -> f
+                        .field("releaseDate")
+                        .order(SortOrder.Desc)
+                ))
+                .build();
+
+        SearchHits<MovieDoc> search =
+                elasticsearchOperations.search(query, MovieDoc.class);
+
+        return search.stream()
+                .map(SearchHit::getContent)
+                .toList();
+    }
+
+
+    /* ----------------------------------------------------------------- */
 
 
     public Page<MovieEntity> searchMovies(String query, int page, int size) {
+
         var pageable = PageRequest.of(page, size);
         return movieRepository.searchByQuery(query, pageable);
     }
@@ -66,6 +99,7 @@ public class MovieService {
 
 
     public Page<MovieEntity> searchMoviesViaElastic(String searchText, int page, int size) {
+        // Ищет фильмы в Elasticsearch → потом достаёт их из БД → возвращает
 
         if (searchText == null || searchText.isBlank()) {
             return Page.empty();
